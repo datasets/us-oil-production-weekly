@@ -1,0 +1,814 @@
+{
+  "name": "us-oil-production-weekly",
+  "title": "US Oil Production, Imports and Exports, Weekly",
+  "description": "America pumped a record 14.2 million barrels of crude oil a day in December 2026, nearly three times as much as in 2008. US oil production, imports, exports, refining and stocks, every week since 1983.",
+  "keywords": [
+    "US oil production",
+    "US crude oil production by week",
+    "US oil imports and exports",
+    "crude oil inventories",
+    "EIA weekly petroleum status report",
+    "refinery utilization",
+    "gasoline inventories"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain (US government)",
+      "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Energy Information Administration: Weekly Supply Estimates",
+      "path": "https://www.eia.gov/dnav/pet/pet_sum_sndw_dcus_nus_w.htm"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "weekly",
+    "maxLagDays": 21,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "weekly": {
+          "key": "week_ending",
+          "dateField": "week_ending",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "weekly",
+      "path": "data/weekly.csv",
+      "title": "US oil production, trade, refining and stocks, by week",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "week_ending"
+        ],
+        "fields": [
+          {
+            "name": "week_ending",
+            "type": "date",
+            "description": "Friday on which the week ends."
+          },
+          {
+            "name": "crude_production",
+            "type": "integer",
+            "description": "Crude oil produced in the United States, thousand barrels a day, average for the week. An EIA estimate."
+          },
+          {
+            "name": "crude_imports",
+            "type": "integer",
+            "description": "Crude oil imported, thousand barrels a day. From January 1990."
+          },
+          {
+            "name": "crude_exports",
+            "type": "integer",
+            "description": "Crude oil exported, thousand barrels a day. From February 1991."
+          },
+          {
+            "name": "net_imports_crude_and_products",
+            "type": "integer",
+            "description": "Imports minus exports of crude oil and refined products together, thousand barrels a day. Below zero, the country sold more abroad than it bought. From February 1991."
+          },
+          {
+            "name": "refinery_crude_input",
+            "type": "integer",
+            "description": "Crude oil going into refineries, thousand barrels a day."
+          },
+          {
+            "name": "refinery_use_pct",
+            "type": "number",
+            "description": "Share of refineries' working capacity in use, percent. From November 1990."
+          },
+          {
+            "name": "commercial_crude_stocks",
+            "type": "integer",
+            "description": "Crude oil held by companies at the end of the week, thousand barrels. Leaves out the government's emergency reserve."
+          },
+          {
+            "name": "gasoline_stocks",
+            "type": "integer",
+            "description": "Gasoline held at the end of the week, thousand barrels. From January 1990."
+          },
+          {
+            "name": "distillate_stocks",
+            "type": "integer",
+            "description": "Diesel and heating oil held at the end of the week, thousand barrels."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "production",
+      "title": "America pumps a record 14.2 million barrels of oil a day, nearly three times as much as in 2008",
+      "description": "Crude oil produced, imported and exported, as averages over four weeks. Output fell from 9 million barrels a day in 1985 to 4.9 million in 2008, then nearly tripled. In the week to 18 December 2026 the country also imported 6.5 million barrels a day and exported 4 million.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week_ending) ? datum.week_ending : toDate(datum.week_ending + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.crude_imports) && datum.crude_imports !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.crude_imports)/1000",
+                "as": "w"
+              },
+              {
+                "sort": [
+                  {
+                    "field": "d"
+                  }
+                ],
+                "frame": [
+                  -3,
+                  0
+                ],
+                "window": [
+                  {
+                    "op": "mean",
+                    "field": "w",
+                    "as": "v"
+                  }
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.6,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Crude oil, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Imports, four-week average",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.crude_exports) && datum.crude_exports !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.crude_exports)/1000",
+                "as": "w"
+              },
+              {
+                "sort": [
+                  {
+                    "field": "d"
+                  }
+                ],
+                "frame": [
+                  -3,
+                  0
+                ],
+                "window": [
+                  {
+                    "op": "mean",
+                    "field": "w",
+                    "as": "v"
+                  }
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.6,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Crude oil, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Exports, four-week average",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.crude_production) && datum.crude_production !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.crude_production)/1000",
+                "as": "w"
+              },
+              {
+                "sort": [
+                  {
+                    "field": "d"
+                  }
+                ],
+                "frame": [
+                  -3,
+                  0
+                ],
+                "window": [
+                  {
+                    "op": "mean",
+                    "field": "w",
+                    "as": "v"
+                  }
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.4,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Crude oil, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Production, four-week average",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.crude_production)/1000",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v, '.1f') + ' million'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Crude oil, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '1987-01-02'"
+              },
+              {
+                "calculate": "toNumber(datum.crude_production)/1000",
+                "as": "v"
+              },
+              {
+                "calculate": "'Produced'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dy": -16
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Crude oil, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2005-01-07'"
+              },
+              {
+                "calculate": "toNumber(datum.crude_imports)/1000",
+                "as": "v"
+              },
+              {
+                "calculate": "'Imported'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "dy": -30
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Crude oil, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2013-01-04'"
+              },
+              {
+                "calculate": "toNumber(datum.crude_exports)/1000",
+                "as": "v"
+              },
+              {
+                "calculate": "'Exported'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Crude oil, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "net-imports",
+      "title": "In 2005 America bought 12.4 million barrels of oil a day from abroad. Now it sells 4 million",
+      "description": "Imports minus exports of crude oil and products such as petrol and diesel, as averages over four weeks. Below zero, more is sold abroad than bought. The first week below zero was in November 2018, and every week since September 2023 has been. In 2026 the average was 4.1 million barrels a day sold.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week_ending) ? datum.week_ending : toDate(datum.week_ending + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "rule",
+              "color": "#8b929d",
+              "strokeWidth": 1
+            },
+            "encoding": {
+              "y": {
+                "datum": 0,
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.net_imports_crude_and_products) && datum.net_imports_crude_and_products !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.net_imports_crude_and_products)/1000",
+                "as": "w"
+              },
+              {
+                "sort": [
+                  {
+                    "field": "d"
+                  }
+                ],
+                "frame": [
+                  -3,
+                  0
+                ],
+                "window": [
+                  {
+                    "op": "mean",
+                    "field": "w",
+                    "as": "v"
+                  }
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Net imports, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    -8,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Net imports, four-week average",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2006-01-06'"
+              },
+              {
+                "calculate": "toNumber(datum.net_imports_crude_and_products)/1000",
+                "as": "v"
+              },
+              {
+                "calculate": "'2005: buying 12.4 million a day'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "dy": -36
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Net imports, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    -8,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2012-01-06'"
+              },
+              {
+                "calculate": "toNumber(datum.net_imports_crude_and_products)/1000",
+                "as": "v"
+              },
+              {
+                "calculate": "'2026: selling 4 million a day'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "dy": 0,
+              "align": "center"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Net imports, million barrels a day",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "domain": [
+                    -8,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
