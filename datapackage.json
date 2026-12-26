@@ -527,7 +527,7 @@
           {
             "transform": [
               {
-                "filter": "datum.day == '2013-01-04'"
+                "filter": "datum.day == '2008-01-04'"
               },
               {
                 "calculate": "toNumber(datum.crude_exports)/1000",
@@ -719,7 +719,7 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#111827",
-              "dy": -36
+              "dy": -32
             },
             "encoding": {
               "x": {
@@ -759,7 +759,7 @@
                 "filter": "datum.day == '2012-01-06'"
               },
               {
-                "calculate": "toNumber(datum.net_imports_crude_and_products)/1000",
+                "calculate": "-4.6",
                 "as": "v"
               },
               {
@@ -772,7 +772,6 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#111827",
-              "dy": 0,
               "align": "center"
             },
             "encoding": {
