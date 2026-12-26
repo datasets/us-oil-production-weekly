@@ -50,6 +50,11 @@ def series(sid, words):
     return out
 
 got = {col: series(*s) for col, s in SERIES.items()}
+# a hole in a page must stop the build: no series may have fewer weeks than when first published, or a blank or missing week after 1990
+LEAST = {'crude_production': 2291, 'crude_imports': 1929, 'crude_exports': 1872, 'net_imports_crude_and_products': 1872, 'refinery_crude_input': 2308, 'refinery_use_pct': 1886, 'commercial_crude_stocks': 2308, 'gasoline_stocks': 1929, 'distillate_stocks': 2308}
+for col, s in got.items():
+    late = sorted(d for d in s if d.year > 1990)
+    assert sum(v != '' for v in s.values()) >= LEAST[col] and all(s[d] for d in late) and all((b - a).days == 7 for a, b in zip(late, late[1:])), (col, len(s))
 start = min(got['crude_production'])          # output starts in January 1983; stocks from August 1982 are left out
 days = sorted(d for d in set().union(*got.values()) if d >= start)
 assert len(days) >= 2291 and all(max(s) == days[-1] for s in got.values()), (len(days), {c: max(s) for c, s in got.items()})

@@ -13,10 +13,10 @@ Page: https://datahub.io/core/us-oil-production-weekly
 
 Hook: In 2005 America bought 12.4 million barrels of oil a day more than it sold abroad. In 2026 it sold 4.1 million more than it bought.
 
-One line: US oil production, imports, exports, refining and stocks, every week since 1983.
+One line: US oil production, imports, exports, refining and stocks by week, with production back to 1983.
 
 Post (own channels):
-- America pumps a record 14.2 million barrels of oil a day, nearly three times as much as in 2008. Every week since 1983: https://datahub.io/core/us-oil-production-weekly
+- In December 2026 America pumped a record 14.2 million barrels of oil a day, nearly three times as much as in 2008: https://datahub.io/core/us-oil-production-weekly
 - In 2005 America bought 12.4 million barrels of oil a day more than it sold abroad. In 2026 it sold 4.1 million a day more than it bought: https://datahub.io/core/us-oil-production-weekly
 
 Credit: US Energy Information Administration.
@@ -28,7 +28,7 @@ Companion story angle: America sells more oil than it buys. Why does it still im
 ## bluesky
 
 ```
-In 2005 America bought 12.4 million barrels of oil a day more than it sold abroad. In 2026 it sold 4.1 million a day more than it bought. US output, imports, exports and stocks, every week since 1983. {link}
+In 2005 America bought 12.4 million barrels of oil a day more than it sold abroad. In 2026 it sold 4.1 million a day more than it bought. US output, imports, exports and stocks by week. {link}
 ```
 
 approve:

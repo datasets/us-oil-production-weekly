@@ -1,7 +1,7 @@
 {
   "name": "us-oil-production-weekly",
   "title": "US Oil Production, Imports and Exports, Weekly",
-  "description": "America pumped a record 14.2 million barrels of crude oil a day in December 2026, nearly three times as much as in 2008. US oil production, imports, exports, refining and stocks, every week since 1983.",
+  "description": "America pumped a record 14.2 million barrels of crude oil a day in December 2026, nearly three times as much as in 2008. US oil production, imports, exports, refining and stocks by week, with production back to 1983.",
   "keywords": [
     "US oil production",
     "US crude oil production by week",
@@ -75,7 +75,7 @@
           {
             "name": "net_imports_crude_and_products",
             "type": "integer",
-            "description": "Imports minus exports of crude oil and refined products together, thousand barrels a day. Below zero, the country sold more abroad than it bought. From February 1991."
+            "description": "Imports minus exports of crude oil and petroleum products together, thousand barrels a day. Below zero, the country sold more abroad than it bought. From February 1991."
           },
           {
             "name": "refinery_crude_input",
@@ -109,8 +109,8 @@
   "views": [
     {
       "name": "production",
-      "title": "America pumps a record 14.2 million barrels of oil a day, nearly three times as much as in 2008",
-      "description": "Crude oil produced, imported and exported, as averages over four weeks. Output fell from 9 million barrels a day in 1985 to 4.9 million in 2008, then nearly tripled. In the week to 18 December 2026 the country also imported 6.5 million barrels a day and exported 4 million.",
+      "title": "In December 2026 America pumped a record 14.2 million barrels of oil a day, nearly three times as much as in 2008",
+      "description": "Crude oil produced, imported and exported, as averages over four weeks. Output fell from 9 million barrels a day in 1985 to 4.9 million in 2008, then nearly tripled. In the last four weeks to 18 December 2026 the country imported 6.0 million barrels a day and exported 3.9.",
       "resources": [
         "weekly"
       ],
@@ -373,8 +373,12 @@
                 "as": "v"
               },
               {
-                "calculate": "format(datum.v, '.1f') + ' million'",
+                "calculate": "utcFormat(datum.d, '%b %Y') + ': ' + format(datum.v, '.1f') + ' million'",
                 "as": "lab"
+              },
+              {
+                "calculate": "15.3",
+                "as": "v"
               }
             ],
             "mark": {
@@ -382,8 +386,7 @@
               "fontSize": 13,
               "fontWeight": 600,
               "color": "#111827",
-              "align": "right",
-              "dy": -14
+              "align": "right"
             },
             "encoding": {
               "x": {
@@ -583,8 +586,8 @@
     },
     {
       "name": "net-imports",
-      "title": "In 2005 America bought 12.4 million barrels of oil a day from abroad. Now it sells 4 million",
-      "description": "Imports minus exports of crude oil and products such as petrol and diesel, as averages over four weeks. Below zero, more is sold abroad than bought. The first week below zero was in November 2018, and every week since September 2023 has been. In 2026 the average was 4.1 million barrels a day sold.",
+      "title": "In 2005 America bought 12.4 million barrels of oil a day more than it sold. In 2026 it sold 4.1 million more than it bought",
+      "description": "Imports minus exports of crude oil and products such as petrol and diesel, as averages over four weeks. Below zero, more is sold abroad than bought. The first week below zero was in November 2018, and every week from September 2023 to 18 December 2026 was. In 2026 the average was 4.1 million barrels a day sold.",
       "resources": [
         "weekly"
       ],
@@ -759,12 +762,16 @@
                 "filter": "datum.day == '2012-01-06'"
               },
               {
-                "calculate": "-4.6",
+                "calculate": "toNumber(datum.net_imports_crude_and_products)/1000",
                 "as": "v"
               },
               {
-                "calculate": "'2026: selling 4 million a day'",
+                "calculate": "'2026: selling 4.1 million a day'",
                 "as": "lab"
+              },
+              {
+                "calculate": "-4.6",
+                "as": "v"
               }
             ],
             "mark": {
