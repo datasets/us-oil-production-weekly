@@ -19,6 +19,8 @@ SERIES = {
     'commercial_crude_stocks': ('WCESTUS1', 'Ending Stocks excluding SPR of Crude Oil (Thousand Barrels)'),
     'gasoline_stocks': ('WGTSTUS1', 'Ending Stocks of Total Gasoline (Thousand Barrels)'),
     'distillate_stocks': ('WDISTUS1', 'Ending Stocks of Distillate Fuel Oil (Thousand Barrels)'),
+    'cushing_crude_stocks': ('W_EPC0_SAX_YCUOK_MBBL', 'Cushing, OK Ending Stocks excluding SPR of Crude Oil (Thousand Barrels)'),
+    'all_oil_stocks': ('WTTSTUS1', 'Ending Stocks of Crude Oil and Petroleum Products (Thousand Barrels)'),
 }
 
 def page(sid):
@@ -51,7 +53,7 @@ def series(sid, words):
 
 got = {col: series(*s) for col, s in SERIES.items()}
 # a hole in a page must stop the build: no series may have fewer weeks than when first published, or a blank or missing week after 1990
-LEAST = {'crude_production': 2291, 'crude_imports': 1929, 'crude_exports': 1872, 'net_imports_crude_and_products': 1872, 'refinery_crude_input': 2308, 'refinery_use_pct': 1886, 'commercial_crude_stocks': 2308, 'gasoline_stocks': 1929, 'distillate_stocks': 2308}
+LEAST = {'crude_production': 2291, 'crude_imports': 1929, 'crude_exports': 1872, 'net_imports_crude_and_products': 1872, 'refinery_crude_input': 2308, 'refinery_use_pct': 1886, 'commercial_crude_stocks': 2308, 'gasoline_stocks': 1929, 'distillate_stocks': 2308, 'cushing_crude_stocks': 1185, 'all_oil_stocks': 1929}
 for col, s in got.items():
     late = sorted(d for d in s if d.year > 1990)
     assert sum(v != '' for v in s.values()) >= LEAST[col] and all(s[d] for d in late) and all((b - a).days == 7 for a, b in zip(late, late[1:])), (col, len(s))

@@ -101,6 +101,16 @@
             "name": "distillate_stocks",
             "type": "integer",
             "description": "Diesel and heating oil held at the end of the week, thousand barrels."
+          },
+          {
+            "name": "cushing_crude_stocks",
+            "type": "integer",
+            "description": "Crude oil in storage at Cushing, Oklahoma, where US oil futures are delivered, in thousand barrels. From April 2004."
+          },
+          {
+            "name": "all_oil_stocks",
+            "type": "integer",
+            "description": "All US stocks of crude oil and petroleum products, including the government's emergency reserve, in thousand barrels. From January 1990."
           }
         ]
       }
@@ -805,6 +815,239 @@
                     16
                   ],
                   "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "stocks",
+      "title": "In December 2026 US oil stocks fell to their lowest since spring 2003",
+      "description": "All crude oil and petroleum products in store in the United States each week since 1990, including the government's emergency reserve. They fell from 1.69 billion barrels on 27 March 2026 to 1.49 billion on 18 December. Most of the drop, 156 million barrels, came out of the reserve.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week_ending) ? datum.week_ending : toDate(datum.week_ending + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "isValid(datum.all_oil_stocks) && datum.all_oil_stocks !== ''"
+          },
+          {
+            "calculate": "toNumber(datum.all_oil_stocks)/1000",
+            "as": "v"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels, all oil and products",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true,
+                  "padding": 14
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Million barrels",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2020-07-03'"
+              },
+              {
+                "calculate": "'July 2020: 2,118'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "right",
+              "dy": -4,
+              "dx": -10
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels, all oil and products",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true,
+                  "padding": 14
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2003-04-18'"
+              },
+              {
+                "calculate": "'Spring 2003: 1,482'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dy": 30,
+              "dx": -4
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels, all oil and products",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true,
+                  "padding": 14
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "format(datum.v,',.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels, all oil and products",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true,
+                  "padding": 14
                 }
               },
               "text": {

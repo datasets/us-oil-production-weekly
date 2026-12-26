@@ -1,6 +1,6 @@
 # Provenance
 
-History pages of the US Energy Information Administration (EIA), retrieved 26 December 2026 with User-Agent `DataHub (+https://datahub.io)` and gzipped. The weekly job does not add new copies here; these are the files behind the first version.
+History pages of the US Energy Information Administration (EIA), retrieved 26 December 2026 with User-Agent `DataHub (+https://datahub.io)` and gzipped. The weekly job does not add new copies here; these are the files behind the first version, and the two stock series added later that day.
 
 | File | URL | sha256 |
 |---|---|---|
@@ -13,7 +13,9 @@ History pages of the US Energy Information Administration (EIA), retrieved 26 De
 | WGTSTUS1.html.gz | https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WGTSTUS1&f=W | a34d90c767a6e8bb192a5e9ba190157905e71af3a196a9e0743f2d0b697c0b4c |
 | WPULEUS3.html.gz | https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WPULEUS3&f=W | 1f65ea831e5af611b1207a9f3d8af295e43b9ec801542c1658eb1172617a656d |
 | WTTNTUS2.html.gz | https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WTTNTUS2&f=W | 9e9cff66db92e774faa0b4bd97a9de0683b02c41bcb0e228b8c66e909e4d3923 |
+| WTTSTUS1.html.gz | https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WTTSTUS1&f=W | f3644087083d5559ecd834e062a85a46d88f2045b129656197dcb01bbc5540a2 |
+| W_EPC0_SAX_YCUOK_MBBL.html.gz | https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_EPC0_SAX_YCUOK_MBBL&f=W | 58ba1afe3ccbd287a53b1b1e4ad0f1ffffc7299cef4995217de4cb062446b4f8 |
 
 Licence (https://www.eia.gov/about/copyrights_reuse.php): "U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website". The EIA asks for an acknowledgement with the date.
 
-Changes made: nine series joined into one table by week; weeks before January 1983, which have stocks and refining only, left out. No figure altered.
+Changes made: eleven series joined into one table by week; weeks before January 1983, which have stocks and refining only, left out. No figure altered.
